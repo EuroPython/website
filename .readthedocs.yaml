@@ -18,6 +18,12 @@ build:
     # golang: "1.23"
 
   commands:
+    # Only build PR previews for forks: PRs from branches in this repo get an
+    # ep-preview.click preview instead. Exit code 183 cancels the build.
+    - |
+      if [ "$READTHEDOCS_VERSION_TYPE" = "external" ] && git ls-remote --heads "$READTHEDOCS_GIT_CLONE_URL" | grep -q "^$READTHEDOCS_GIT_COMMIT_HASH"; then
+        exit 183
+      fi
     - npm install -g pnpm@latest-10
     - make install
     - make build MODE=preview SITE_URL=$READTHEDOCS_CANONICAL_URL
